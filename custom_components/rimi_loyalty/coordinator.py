@@ -47,6 +47,7 @@ class RimiCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             update_interval=timedelta(hours=max(1, int(hours))),
         )
         self.entry = entry
+        self.integration_version: str | None = None
         self._session = async_get_clientsession(hass)
 
     async def _async_update_data(self) -> dict[str, Any]:

@@ -6,7 +6,7 @@
 [![GitHub release](https://img.shields.io/github/v/release/l30ns/ha-rimi-loyalty?sort=semver)](https://github.com/l30ns/ha-rimi-loyalty/releases)
 [![License](https://img.shields.io/github/license/l30ns/ha-rimi-loyalty.svg)](LICENSE)
 
-Bring your **Mans Rimi nauda** loyalty balance into Home Assistant. This integration
+Bring your [**Mans Rimi nauda**](https://www.rimi.lv/) loyalty balance into Home Assistant. This integration
 signs in with your own Rimi account and exposes your loyalty money, savings and card
 details as sensors — so you can show them on a dashboard, get a reminder before money
 expires, or react to them in automations.

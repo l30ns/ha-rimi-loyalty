@@ -48,8 +48,10 @@ class _RimiBase(CoordinatorEntity[RimiCoordinator], SensorEntity):
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name=f"Rimi Loyalty ({country})",
-            manufacturer="Rimi Baltic",
-            model="Mans Rimi loyalty account",
+            manufacturer="l30ns",
+            model="Mans Rimi nauda (unofficial integration)",
+            sw_version=getattr(coordinator, "integration_version", None),
+            configuration_url="https://github.com/l30ns/ha-rimi-loyalty",
         )
 
 

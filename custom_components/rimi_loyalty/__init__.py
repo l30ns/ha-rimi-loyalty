@@ -5,6 +5,7 @@ from __future__ import annotations
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.loader import async_get_integration
 
 from .const import DOMAIN
 from .coordinator import RimiCoordinator
@@ -15,6 +16,11 @@ PLATFORMS: list[Platform] = [Platform.SENSOR]
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Rimi Loyalty from a config entry."""
     coordinator = RimiCoordinator(hass, entry)
+    try:
+        integration = await async_get_integration(hass, DOMAIN)
+        coordinator.integration_version = str(integration.version)
+    except Exception:  # noqa: BLE001 - version is cosmetic, never block setup
+        coordinator.integration_version = None
     await coordinator.async_config_entry_first_refresh()
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
