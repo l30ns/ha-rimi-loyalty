@@ -1,0 +1,46 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Log in to Rimi",
+        "description": "1. Open this link in a browser and log in to your Rimi account:\n\n[Open Rimi login]({auth_url})\n\n2. After logging in, your browser will try to open a link starting with `rimi://sso/app?code=...` and show an error or a blank page — that is expected.\n\n3. Copy that full `rimi://...` address from the browser's address bar and paste it below.",
+        "data": {
+          "redirect_url": "Pasted rimi:// address (or just the code)"
+        }
+      },
+      "account": {
+        "title": "Choose your account",
+        "description": "Pick which country's loyalty wallet to track.",
+        "data": {
+          "legal_entity": "Account"
+        }
+      }
+    },
+    "error": {
+      "no_code": "Couldn't find an authorization code in what you pasted. Paste the full rimi:// address.",
+      "state_mismatch": "The login didn't match this session. Start over and use the fresh link above.",
+      "auth_failed": "Rimi rejected the login. The code may have expired — reopen the link and try again.",
+      "cannot_connect": "Couldn't reach Rimi. Check your connection and try again."
+    },
+    "abort": {
+      "already_configured": "This Rimi account is already set up.",
+      "no_accounts": "No loyalty accounts were found on this Rimi profile."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Rimi Loyalty options",
+        "data": {
+          "scan_interval_hours": "Update interval (hours)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "balance": { "name": "Balance" },
+      "savings": { "name": "Savings" }
+    }
+  }
+}

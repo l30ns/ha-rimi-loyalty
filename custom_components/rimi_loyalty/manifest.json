@@ -1,0 +1,12 @@
+{
+  "domain": "rimi_loyalty",
+  "name": "Rimi Loyalty",
+  "codeowners": ["@l30ns"],
+  "config_flow": true,
+  "documentation": "https://github.com/l30ns/ha-rimi-loyalty",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/l30ns/ha-rimi-loyalty/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
