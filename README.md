@@ -1,3 +1,5 @@
+<img src="brands/logo.png" alt="Rimi Loyalty" width="96" align="right" />
+
 # Rimi Loyalty for Home Assistant
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
