@@ -40,7 +40,8 @@
   "entity": {
     "sensor": {
       "balance": { "name": "Balance" },
-      "savings": { "name": "Savings" }
+      "savings": { "name": "Savings" },
+      "cardholder": { "name": "Cardholder" }
     }
   }
 }

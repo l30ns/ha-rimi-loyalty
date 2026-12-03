@@ -10,6 +10,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -29,6 +30,7 @@ async def async_setup_entry(
         [
             RimiBalanceSensor(coordinator, entry),
             RimiSavingsSensor(coordinator, entry),
+            RimiCardholderSensor(coordinator, entry),
         ]
     )
 
@@ -85,6 +87,26 @@ class RimiBalanceSensor(_RimiBase):
             "reward_points": data.get("reward_points"),
             "legal_entity": data.get("legal_entity"),
         }
+
+
+class RimiCardholderSensor(_RimiBase):
+    """The name on the loyalty card."""
+
+    _attr_translation_key = "cardholder"
+    _attr_icon = "mdi:account"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, coordinator: RimiCoordinator, entry: ConfigEntry) -> None:
+        super().__init__(coordinator, entry)
+        self._attr_unique_id = f"{entry.entry_id}_cardholder"
+
+    @property
+    def native_value(self) -> str | None:
+        return self.coordinator.data.get("cardholder")
+
+    @property
+    def extra_state_attributes(self) -> dict[str, object]:
+        return {"card_number": self.coordinator.data.get("card_number")}
 
 
 class RimiSavingsSensor(_RimiBase):

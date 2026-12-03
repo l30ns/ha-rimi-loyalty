@@ -85,6 +85,10 @@ class RimiCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 f"No '{legal_entity}' account found in the Rimi response"
             )
 
+        first = (client.get("firstName") or "").strip()
+        last = (client.get("lastName") or "").strip()
+        cardholder = " ".join(p for p in (first, last) if p) or None
+
         return {
             "balance": account.get("balance"),
             "month_earning": account.get("monthEarning"),
@@ -94,4 +98,6 @@ class RimiCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "currency": account.get("currency", "EUR"),
             "reward_points": client.get("rewardPoints"),
             "legal_entity": legal_entity,
+            "cardholder": cardholder,
+            "card_number": client.get("cardOrAccountNumber"),
         }
