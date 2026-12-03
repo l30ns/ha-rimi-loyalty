@@ -37,29 +37,27 @@ expires, or react to them in automations.
 Copy `custom_components/rimi_loyalty/` into your Home Assistant `config/custom_components/`
 folder and restart.
 
-## Logging in
+## Getting your token
 
-Rimi has no username/password API login, so setup uses a one-time browser login that
-hands Home Assistant a token. **Your password is never entered into Home Assistant** —
-this is standard OAuth with PKCE.
+Rimi offers no username/password API login, so setup uses a small **one-time browser
+helper** (a bookmarklet) that performs the Rimi login in your own browser and hands back
+a token. **Your password is never entered into Home Assistant.**
 
-1. The config flow shows an **Open Rimi login** link. Open it in a browser and sign in.
-2. After login, the browser tries to open an address starting with
-   `rimi://sso/app?code=...` and shows an error or blank page — **this is expected.**
-3. Copy that full `rimi://...` address from the address bar and paste it back into
-   Home Assistant. (You can also paste just the `code` value.)
-4. Choose which country's wallet to track, and you're done.
+1. **Install the bookmarklet once.** Open [`tools/rimi-token.html`](tools/rimi-token.html)
+   (download it and open locally, or view it via your fork's GitHub Pages) and **drag the
+   "Rimi → HA token" button to your browser's bookmarks bar**. Can't drag? Create a
+   bookmark manually and paste the code shown at the bottom of that page as its URL.
+2. **Log in to Rimi** — the config flow's **Open Rimi login** link signs you in and lands
+   you on an `sso.onrimi.net` page (it looks blank — that's fine).
+3. **Click the bookmarklet** on that page. A box pops up with your token — copy it.
+4. **Paste the token** into the Home Assistant dialog and pick which country's wallet to
+   track. Done.
 
-From then on the integration refreshes its token automatically. If it ever fully
-expires, Home Assistant prompts you to log in again.
+From then on the integration refreshes the token automatically. If it ever fully expires,
+Home Assistant prompts you to run the bookmarklet again.
 
-<details>
-<summary>Can't see the <code>rimi://</code> address?</summary>
-
-Some browsers discard the failed `rimi://` redirect instantly. If so, open DevTools
-(F12) → **Network** before logging in, complete the login, and read the `Location` of
-the request to `connect/authorize` — that's your `rimi://sso/app?code=...`.
-</details>
+> The token is sensitive — it reads your loyalty-account data. Don't share or post it;
+> paste it only into your own Home Assistant.
 
 ## Example dashboard card
 

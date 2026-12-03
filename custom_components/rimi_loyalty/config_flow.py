@@ -1,9 +1,13 @@
-"""Config flow for Rimi Loyalty (redirect-URL / PKCE login)."""
+"""Config flow for Rimi Loyalty.
+
+Login uses a one-time browser helper (bookmarklet) that performs the OAuth
+dance on the Rimi SSO page and hands back a refresh token. The user pastes
+that token here; from then on Home Assistant refreshes it automatically.
+"""
 
 from __future__ import annotations
 
 from typing import Any
-from urllib.parse import parse_qs, urlparse
 
 import voluptuous as vol
 
@@ -16,14 +20,7 @@ from homeassistant.config_entries import (
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .api import (
-    RimiApiError,
-    RimiAuthError,
-    build_authorize_url,
-    exchange_code,
-    fetch_client,
-    generate_pkce,
-)
+from .api import RimiApiError, RimiAuthError, fetch_client, refresh_tokens
 from .const import (
     CONF_ACCOUNT_TYPE,
     CONF_LEGAL_ENTITY,
@@ -33,33 +30,19 @@ from .const import (
     DEFAULT_ACCOUNT_TYPE,
     DEFAULT_SCAN_INTERVAL_HOURS,
     DOMAIN,
+    HELPER_PAGE_URL,
+    LOGIN_HELP_URL,
 )
 
-CONF_REDIRECT_URL = "redirect_url"
-
-
-def _extract_code_and_state(pasted: str) -> tuple[str | None, str | None]:
-    """Pull code+state out of a pasted redirect URL, bare query, or code."""
-    pasted = pasted.strip()
-    if "code=" in pasted:
-        query = urlparse(pasted).query or pasted
-        params = parse_qs(query)
-        code = params.get("code", [None])[0]
-        state = params.get("state", [None])[0]
-        return code, state
-    # Treat a bare string with no query markers as the code itself.
-    if pasted and "=" not in pasted and "?" not in pasted:
-        return pasted, None
-    return None, None
+CONF_TOKEN_INPUT = "refresh_token"
 
 
 class RimiConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Handle the user-driven login flow."""
+    """Handle the token-based setup."""
 
     VERSION = 1
 
     def __init__(self) -> None:
-        self._pkce = None
         self._refresh_token: str | None = None
         self._accounts: list[dict[str, Any]] = []
 
@@ -68,46 +51,40 @@ class RimiConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         errors: dict[str, str] = {}
 
-        if self._pkce is None:
-            self._pkce = generate_pkce()
-        auth_url = build_authorize_url(self._pkce.challenge, self._pkce.state)
-
         if user_input is not None:
-            code, state = _extract_code_and_state(user_input[CONF_REDIRECT_URL])
-            if not code:
-                errors["base"] = "no_code"
-            elif state is not None and state != self._pkce.state:
-                errors["base"] = "state_mismatch"
+            token = user_input[CONF_TOKEN_INPUT].strip()
+            session = async_get_clientsession(self.hass)
+            try:
+                tokens = await refresh_tokens(session, token)
+                client = await fetch_client(session, tokens["access_token"])
+            except RimiAuthError:
+                errors["base"] = "invalid_token"
+            except RimiApiError:
+                errors["base"] = "cannot_connect"
             else:
-                session = async_get_clientsession(self.hass)
-                try:
-                    tokens = await exchange_code(session, code, self._pkce.verifier)
-                    client = await fetch_client(session, tokens["access_token"])
-                except RimiAuthError:
-                    errors["base"] = "auth_failed"
-                except RimiApiError:
-                    errors["base"] = "cannot_connect"
-                else:
-                    self._refresh_token = tokens["refresh_token"]
-                    self._accounts = [
-                        a
-                        for a in (client.get("accounts") or [])
-                        if (a.get("legalEntity") or {}).get("name")
-                    ]
-                    return await self.async_step_account()
+                # The first refresh usually rotates the token — keep the new one.
+                self._refresh_token = tokens.get("refresh_token") or token
+                self._accounts = [
+                    a
+                    for a in (client.get("accounts") or [])
+                    if (a.get("legalEntity") or {}).get("name")
+                ]
+                return await self.async_step_account()
 
         return self.async_show_form(
             step_id="user",
-            data_schema=vol.Schema({vol.Required(CONF_REDIRECT_URL): str}),
-            description_placeholders={"auth_url": auth_url},
+            data_schema=vol.Schema({vol.Required(CONF_TOKEN_INPUT): str}),
+            description_placeholders={
+                "login_url": LOGIN_HELP_URL,
+                "helper_url": HELPER_PAGE_URL,
+            },
             errors=errors,
         )
 
     async def async_step_account(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Let the user pick which country's wallet to track."""
-        # Build one option per legal entity, labelled by country + balance.
+        """Pick which country's wallet to track."""
         options: dict[str, str] = {}
         by_name: dict[str, dict[str, Any]] = {}
         for acc in self._accounts:
@@ -116,9 +93,7 @@ class RimiConfigFlow(ConfigFlow, domain=DOMAIN):
                 continue
             by_name[name] = acc
             country = COUNTRY_BY_LEGAL_ENTITY.get(name, name)
-            bal = acc.get("balance", 0)
-            cur = acc.get("currency", "EUR")
-            options[name] = f"{country} — {bal} {cur}"
+            options[name] = f"{country} — {acc.get('balance', 0)} {acc.get('currency', 'EUR')}"
 
         if not options:
             return self.async_abort(reason="no_accounts")
@@ -139,12 +114,14 @@ class RimiConfigFlow(ConfigFlow, domain=DOMAIN):
                 },
             )
 
-        # Default to the single option, or the first, when there's an obvious pick.
-        default = next(iter(options))
         return self.async_show_form(
             step_id="account",
             data_schema=vol.Schema(
-                {vol.Required(CONF_LEGAL_ENTITY, default=default): vol.In(options)}
+                {
+                    vol.Required(
+                        CONF_LEGAL_ENTITY, default=next(iter(options))
+                    ): vol.In(options)
+                }
             ),
         )
 

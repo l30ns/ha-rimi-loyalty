@@ -49,7 +49,7 @@ class _RimiBase(CoordinatorEntity[RimiCoordinator], SensorEntity):
             identifiers={(DOMAIN, entry.entry_id)},
             name=f"Rimi Loyalty ({country})",
             manufacturer="l30ns",
-            model="Mans Rimi nauda (unofficial integration)",
+            model="Mans Rimi loyalty savings",
             sw_version=getattr(coordinator, "integration_version", None),
             configuration_url="https://github.com/l30ns/ha-rimi-loyalty",
         )

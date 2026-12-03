@@ -38,3 +38,16 @@ COUNTRY_BY_LEGAL_ENTITY = {
 
 # "type 1" is the standard loyalty-cash wallet ("Mans Rimi nauda").
 DEFAULT_ACCOUNT_TYPE = 1
+
+# A minimal authorize URL used only to drive the SSO login and land the user
+# on an sso.onrimi.net page (the code it issues is discarded). The challenge is
+# a throwaway — the bookmarklet generates its own real PKCE pair.
+LOGIN_HELP_URL = (
+    OAUTH_AUTHORIZE_URL
+    + "?client_id=" + CLIENT_ID
+    + "&response_type=code&scope=openid"
+    + "&redirect_uri=rimi%3A%2F%2Fsso%2Fapp"
+    + "&code_challenge=" + "A" * 43
+    + "&code_challenge_method=S256&state=login"
+)
+HELPER_PAGE_URL = "https://github.com/l30ns/ha-rimi-loyalty#getting-your-token"
