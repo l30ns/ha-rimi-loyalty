@@ -61,9 +61,34 @@ Home Assistant prompts you to run the bookmarklet again.
 
 ## Example dashboard card
 
+A card with the Mans Rimi artwork and your balance — built-in
+`picture-elements`, **no custom cards needed**:
+
+```yaml
+type: picture-elements
+image: https://raw.githubusercontent.com/l30ns/ha-rimi-loyalty/main/assets/mans-rimi-card-bg.png
+elements:
+  - type: state-label
+    entity: sensor.rimi_loyalty_latvia_balance
+    suffix: " €"
+    style:
+      top: 50%
+      left: 72%
+      transform: translate(-50%, -50%)
+      color: "#f0f0f2"
+      font-size: 60px
+      font-weight: "700"
+```
+
+> The decimal separator follows your Home Assistant number-format setting
+> (shows `9,56 €` with a comma locale). Change the entity id if your wallet
+> isn't Latvia.
+
+Prefer something minimal? A plain entity card works too:
+
 ```yaml
 type: entity
-entity: sensor.rimi_loyalty_balance
+entity: sensor.rimi_loyalty_latvia_balance
 name: Mans Rimi nauda
 icon: mdi:cash
 ```
