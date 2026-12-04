@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect your Rimi account",
-        "description": "This uses a one-time browser helper to get a token — your password never goes into Home Assistant.\n\n1. **Install the helper** once: open the **Rimi → HA token** bookmarklet from the [setup guide]({helper_url}) and drag it to your browser's bookmarks bar.\n2. **Log in**: [open Rimi login]({login_url}) and sign in. You'll land on a blank page — that's fine.\n3. On that page, **click the bookmarklet**. A box shows your token — copy it.\n4. **Paste it below** and submit.",
+        "description": "This uses a one-time browser helper to get a token — your password never goes into Home Assistant.\n\n1. **Install the helper** once: open the [setup guide]({helper_url}) and drag the **Rimi → HA token** bookmarklet to your browser's bookmarks bar.\n2. **Click the bookmarklet.** If it opens the Rimi login, sign in — then click it again.\n3. It shows your **token** — copy it.\n4. **Paste it below** and submit.",
         "data": {
           "refresh_token": "Rimi token"
         }

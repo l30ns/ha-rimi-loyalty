@@ -27,10 +27,14 @@ expires, or react to them in automations.
 
 ### HACS (recommended)
 
-1. HACS → **Integrations** → ⋮ → **Custom repositories**.
-2. Add `https://github.com/l30ns/ha-rimi-loyalty` with category **Integration**.
-3. Install **Rimi Loyalty**, then **restart Home Assistant**.
-4. **Settings → Devices & Services → Add Integration → Rimi Loyalty.**
+1. HACS → **Integrations** → ⋮ → **Custom repositories** → add
+   `https://github.com/l30ns/ha-rimi-loyalty`, category **Integration**.
+2. **Install** Rimi Loyalty.
+3. **Restart Home Assistant.**
+4. **Settings → Devices & Services → Add Integration → Rimi Loyalty**, then follow
+   *Getting your token* below.
+
+<img src="docs/setup-dialog.png" alt="Rimi Loyalty setup dialog" width="440" />
 
 ### Manual
 
@@ -44,14 +48,16 @@ helper** (a bookmarklet) that performs the Rimi login in your own browser and ha
 a token. **Your password is never entered into Home Assistant.**
 
 1. **Install the bookmarklet once.** Open [`tools/rimi-token.html`](tools/rimi-token.html)
-   (download it and open locally, or view it via your fork's GitHub Pages) and **drag the
+   (download it and open locally, or view it via GitHub Pages) and **drag the
    "Rimi → HA token" button to your browser's bookmarks bar**. Can't drag? Create a
    bookmark manually and paste the code shown at the bottom of that page as its URL.
-2. **Log in to Rimi** — the config flow's **Open Rimi login** link signs you in and lands
-   you on an `sso.onrimi.net` page (it looks blank — that's fine).
-3. **Click the bookmarklet** on that page. A box pops up with your token — copy it.
+2. **Click the bookmarklet.** If you're not signed in, it opens the Rimi login — sign in,
+   and you'll land on a blank page (that's expected).
+3. **Click the bookmarklet again** on that page. A box pops up with your token — copy it.
 4. **Paste the token** into the Home Assistant dialog and pick which country's wallet to
    track. Done.
+
+<img src="docs/token-helper.png" alt="Token helper page" width="520" />
 
 From then on the integration refreshes the token automatically. If it ever fully expires,
 Home Assistant prompts you to run the bookmarklet again.
