@@ -15,6 +15,14 @@ expires, or react to them in automations.
 > It talks to the same private API the Rimi mobile app uses, which may change or break
 > at any time. Use with your own account, at your own risk.
 
+> **Status — personal project, power-user setup.** The data side works well, but
+> getting a login token is fiddly: Rimi offers no normal API login, so you must grab a
+> token yourself from the Rimi login page (see *Getting your token*). The browser
+> bookmarklet only works reliably in **Firefox** (Chrome rewrites `javascript:` URLs),
+> and Rimi's SSO session is short-lived, so you may need to log in fresh and retry.
+> Because of that, this isn't suitable for a smooth one-click install — it's shared
+> as-is for tinkerers who don't mind the manual token step.
+
 ## Sensors
 
 | Entity | Example | Notes |
